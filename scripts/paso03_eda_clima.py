@@ -11,10 +11,12 @@ Autores:
 Descripcion:
     Realiza el analisis exploratorio de las variables meteorologicas
     regionales de la Peninsula Iberica para el periodo 2015-2025.
-    Genera figuras de calidad para publicacion academica: evolucion
-    temporal de temperatura, boxplots anuales, perfiles horarios,
-    mapas de calor, descomposicion STL y matrices de correlacion.
-    Exporta un informe textual con estadisticos descriptivos por region.
+    Genera figuras de calidad para publicacion academica -- una imagen
+    por grafico, para poder insertarlas por separado en el documento
+    del TFM -- con evolucion temporal de temperatura, boxplots anuales,
+    perfiles horarios, mapas de calor, descomposicion STL y matrices de
+    correlacion. Exporta un informe textual con estadisticos descriptivos
+    por region.
 
 Fuentes:
     - Open-Meteo Historical API (https://open-meteo.com)
@@ -22,13 +24,13 @@ Fuentes:
                  wind_speed_10m, precipitation
 
 Entradas:
-    - clima_peninsula_regiones_2015_2025.csv
+    - data/external/clima_peninsula_regiones_2015_2025.csv
       Columnas requeridas: datetime, temperature_2m,
       relative_humidity_2m, wind_speed_10m, precipitation, region
 
 Salidas:
-    - figuras_eda_clima/*.png  (figuras de calidad para publicacion)
-    - informe_eda_clima.txt    (estadisticos y hallazgos por region)
+    - results/figures/eda_clima/*.png  (figuras de calidad para publicacion)
+    - results/figures/eda_clima/informe_eda_clima.txt (estadisticos y hallazgos por region)
 
 Dependencias:
     pip install pandas numpy matplotlib seaborn statsmodels
@@ -58,8 +60,8 @@ warnings.filterwarnings("ignore")
 parser = argparse.ArgumentParser(
     description="EDA de variables climaticas peninsulares"
 )
-parser.add_argument('--data-dir', type=str, default='.', help='Directorio del CSV de entrada')
-parser.add_argument('--out-dir',  type=str, default='figuras_eda_clima', help='Directorio de salida de figuras')
+parser.add_argument('--data-dir', type=str, default='data/external', help='Directorio del CSV de entrada')
+parser.add_argument('--out-dir',  type=str, default='results/figures/eda_clima', help='Directorio de salida de figuras')
 args = parser.parse_args()
 
 DATA_DIR = Path(args.data_dir)
@@ -87,13 +89,20 @@ plt.rcParams.update({
     'axes.spines.right': False,
 })
 
-FUENTE = "Fuente: Open-Meteo Historical API, elaboracion propia"
+AZUL    = "#1f6eb5"
+NARANJA = "#e07b2a"
+VERDE   = "#2a9d2a"
+GRIS    = "#7f8c8d"
+
+FUENTE = "Fuente: Open-Meteo Historical API, elaboración propia"
 
 # ________________________________________________________________________________
 # FUNCION: GUARDAR FIGURA
 # ________________________________________________________________________________
 
 def guardar(nombre, fig=None):
+    """Guarda SIEMPRE una figura individual (una imagen = un grafico) para
+    poder insertarla por separado en el documento del TFM."""
     ruta = OUT_DIR / f"{nombre}.png"
     if fig:
         fig.savefig(ruta, dpi=300, bbox_inches='tight', facecolor='white')
@@ -150,8 +159,8 @@ for region in REGIONES:
     semanal = sub["temperature_2m"].resample("W").mean()
     ax.plot(semanal.index, semanal.values, lw=1.2, label=region)
 
-ax.set_title("Temperatura media semanal por region (2015-2025)")
-ax.set_ylabel("Temperatura (C)")
+ax.set_title("Temperatura media semanal por región (2015-2025)")
+ax.set_ylabel("Temperatura (°C)")
 ax.legend(ncol=2, fontsize=9)
 ax.xaxis.set_major_locator(mdates.YearLocator())
 ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
@@ -167,9 +176,9 @@ print("Fig 02: Boxplot anual de temperatura...")
 
 fig, ax = plt.subplots(figsize=(14, 6))
 sns.boxplot(data=df, x="anio", y="temperature_2m", hue="region", ax=ax)
-ax.set_title("Distribucion anual de temperatura por region")
-ax.set_xlabel("Ano")
-ax.set_ylabel("Temperatura (C)")
+ax.set_title("Distribución anual de temperatura por región")
+ax.set_xlabel("Año")
+ax.set_ylabel("Temperatura (°C)")
 fig.tight_layout()
 guardar("fig02_boxplot_anual_temperatura", fig)
 
@@ -185,18 +194,21 @@ for region in REGIONES:
     perfil = sub.groupby("hora")["temperature_2m"].mean()
     ax.plot(perfil.index, perfil.values, lw=2, label=region)
 
-ax.set_title("Perfil horario promedio de temperatura")
-ax.set_xlabel("Hora del dia")
-ax.set_ylabel("Temperatura media (C)")
+ax.set_title("Perfil horario promedio de temperatura por región")
+ax.set_xlabel("Hora del día")
+ax.set_ylabel("Temperatura media (°C)")
+ax.set_xticks(range(0, 24, 2))
 ax.legend()
 fig.tight_layout()
 guardar("fig03_perfil_horario_temperatura", fig)
 
 # ________________________________________________________________________________
-# FIG 04: MAPAS DE CALOR HORA x MES POR REGION
+# FIG 04: MAPAS DE CALOR HORA x MES POR REGION (una figura individual por region)
 # ________________________________________________________________________________
 
 print("Fig 04: Mapas de calor por region...")
+
+meses_es = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
 for region in REGIONES:
     sub   = df[df["region"] == region]
@@ -206,17 +218,18 @@ for region in REGIONES:
         .unstack()
         .reindex(columns=range(1, 13))
     )
+    pivot.columns = meses_es
 
     fig, ax = plt.subplots(figsize=(12, 6))
-    sns.heatmap(pivot, cmap="coolwarm", ax=ax, cbar_kws={'label': 'Temperatura (C)'})
-    ax.set_title(f"Mapa de calor temperatura - {region}")
+    sns.heatmap(pivot, cmap="coolwarm", ax=ax, cbar_kws={'label': 'Temperatura (°C)'})
+    ax.set_title(f"Mapa de calor de temperatura - {region}")
     ax.set_xlabel("Mes")
-    ax.set_ylabel("Hora")
+    ax.set_ylabel("Hora del día")
     fig.tight_layout()
     guardar(f"fig04_heatmap_{region.lower()}", fig)
 
 # ________________________________________________________________________________
-# FIG 05: DESCOMPOSICION STL POR REGION
+# FIG 05: DESCOMPOSICION STL POR REGION (una figura individual por componente y region)
 # ________________________________________________________________________________
 
 print("Fig 05: Descomposicion STL por region...")
@@ -229,24 +242,29 @@ for region in REGIONES:
         print(f"  Datos insuficientes para STL en region: {region}")
         continue
 
-    stl = STL(diario.dropna(), period=365, robust=True).fit()
+    stl = STL(diario, period=365, robust=True).fit()
 
-    fig, axes = plt.subplots(4, 1, figsize=(14, 9), sharex=True)
-
-    componentes = [
-        (diario,       "Serie original"),
-        (stl.trend,    "Tendencia"),
-        (stl.seasonal, "Estacionalidad"),
-        (stl.resid,    "Residuo")
+    componentes_stl = [
+        ("stl_serie_original", "Serie original",               stl.observed, AZUL,   False),
+        ("stl_tendencia",      "Tendencia",                     stl.trend,    NARANJA, False),
+        ("stl_estacionalidad", "Componente estacional (anual)", stl.seasonal, VERDE,   False),
+        ("stl_residuo",        "Residuo",                       stl.resid,    GRIS,    True),
     ]
 
-    for ax, (serie, titulo) in zip(axes, componentes):
-        ax.plot(serie.index, serie.values, lw=1)
-        ax.set_title(titulo)
-
-    fig.suptitle(f"Descomposicion STL temperatura - {region}")
-    fig.tight_layout()
-    guardar(f"fig05_stl_{region.lower()}", fig)
+    for sufijo, titulo, serie, col, es_residuo in componentes_stl:
+        fig, ax = plt.subplots(figsize=(14, 4))
+        if es_residuo:
+            ax.bar(serie.index, serie.values, color=col, alpha=0.6, width=1)
+            ax.axhline(0, color='black', lw=0.8)
+        else:
+            ax.plot(serie.index, serie.values, color=col, lw=1.0)
+        ax.set_ylabel("°C")
+        ax.set_title(f"Descomposición STL de temperatura - {region} - {titulo}")
+        ax.xaxis.set_major_locator(mdates.YearLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
+        fig.text(0.01, -0.05, FUENTE, fontsize=8, color=GRIS)
+        fig.tight_layout()
+        guardar(f"fig05_{sufijo}_{region.lower()}", fig)
 
 # ________________________________________________________________________________
 # FIG 06: MATRICES DE CORRELACION POR REGION
@@ -260,10 +278,11 @@ for region in REGIONES:
         "temperature_2m", "relative_humidity_2m",
         "wind_speed_10m", "precipitation"
     ]].corr()
+    corr.index = corr.columns = ["Temperatura", "Humedad relativa", "Velocidad del viento", "Precipitación"]
 
     fig, ax = plt.subplots(figsize=(8, 6))
     sns.heatmap(corr, annot=True, cmap="coolwarm", fmt=".2f", ax=ax)
-    ax.set_title(f"Correlacion entre variables climaticas - {region}")
+    ax.set_title(f"Correlación entre variables climáticas - {region}")
     fig.tight_layout()
     guardar(f"fig06_correlacion_{region.lower()}", fig)
 
@@ -279,8 +298,9 @@ for region in REGIONES:
     mensual = sub["precipitation"].resample("ME").sum()
     ax.plot(mensual.index, mensual.values, lw=1.5, label=region)
 
-ax.set_title("Precipitacion mensual acumulada por region")
-ax.set_ylabel("Precipitacion (mm)")
+ax.set_title("Precipitación mensual acumulada por región")
+ax.set_xlabel("Fecha")
+ax.set_ylabel("Precipitación (mm)")
 ax.legend()
 fig.tight_layout()
 guardar("fig07_precipitacion_mensual", fig)
@@ -291,28 +311,44 @@ guardar("fig07_precipitacion_mensual", fig)
 
 print("Fig 08: Tabla estadisticos descriptivos...")
 
+etiquetas_var = {
+    "temperature_2m": "Temperatura (°C)",
+    "relative_humidity_2m": "Humedad relativa (%)",
+    "wind_speed_10m": "Viento (km/h)",
+    "precipitation": "Precipitación (mm)",
+}
+etiquetas_stat = {"mean": "Media", "std": "Desv. típ.", "min": "Mín", "max": "Máx"}
+
 estadisticos = (
-    df.groupby("region")[[
-        "temperature_2m", "relative_humidity_2m",
-        "wind_speed_10m", "precipitation"
-    ]]
+    df.groupby("region")[list(etiquetas_var.keys())]
     .agg(["mean", "std", "min", "max"])
     .round(2)
 )
 
-fig, ax = plt.subplots(figsize=(15, 4))
-ax.axis('off')
-tbl = ax.table(
-    cellText=estadisticos.values,
-    rowLabels=estadisticos.index,
-    colLabels=[f"{a}\n{b}" for a, b in estadisticos.columns],
-    loc='center'
-)
-tbl.auto_set_font_size(False)
-tbl.set_fontsize(8)
-ax.set_title("Estadisticos descriptivos por region")
-fig.tight_layout()
-guardar("fig08_estadisticos_descriptivos", fig)
+# Una tabla individual por variable (Región + Media/Desv.típ./Mín/Máx) --
+# juntar las 4 variables en una sola tabla de 17 columnas resultaba ilegible.
+col_labels = ["Región", "Media", "Desv. típ.", "Mín", "Máx"]
+for var_col, var_nombre in etiquetas_var.items():
+    rows = [[str(region)] + [f"{v:.2f}" for v in estadisticos.loc[region, var_col]]
+            for region in estadisticos.index]
+
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    ax.axis('off')
+    tbl = ax.table(cellText=rows, colLabels=col_labels, cellLoc="center", loc="center", bbox=[0, 0, 1, 1])
+    tbl.auto_set_font_size(False)
+    tbl.set_fontsize(9.5)
+    for (i, j), cell in tbl.get_celld().items():
+        if i == 0:
+            cell.set_facecolor("#1f6eb5")
+            cell.set_text_props(color="white", fontweight="bold")
+        elif i % 2 == 0:
+            cell.set_facecolor("#f0f4fa")
+        cell.set_edgecolor("#cccccc")
+
+    ax.set_title(f"Estadísticos descriptivos por región - {var_nombre}", fontsize=12, pad=15, y=1.0)
+    fig.text(0.01, 0.01, FUENTE, fontsize=8, color=GRIS)
+    fig.tight_layout()
+    guardar(f"fig08_tabla_{var_col}", fig)
 
 # ________________________________________________________________________________
 # INFORME EDA CLIMATICO

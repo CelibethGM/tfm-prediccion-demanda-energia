@@ -24,8 +24,8 @@ Entradas:
     - Sin entradas externas. Descarga directa desde la API.
 
 Salidas:
-    - demanda_real_2015_2025.csv
-    - demanda_real_2015_2025.xlsx
+    - data/raw/demanda_real_2015_2025.csv
+    - data/raw/demanda_real_2015_2025.xlsx
 
 Columnas generadas:
     datetime           - Marca temporal UTC sin zona horaria (YYYY-MM-DD HH:MM:SS)
@@ -54,7 +54,7 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0"
 }
 
-OUTPUT_DIR = r"E:\UNIR\TFM\test codigo\data_Horaria_2015_2025"
+OUTPUT_DIR = "data/raw"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 

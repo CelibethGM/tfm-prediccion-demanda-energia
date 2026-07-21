@@ -20,11 +20,11 @@ Fuentes:
     - Dataset de modelado base producido en el paso 05
 
 Entradas:
-    - dataset_modelado_base.csv
+    - data/processed/dataset_modelado_base.csv
       Columnas requeridas: datetime, target_demand_mw
 
 Salidas:
-    - dataset_modelado_final.csv
+    - data/processed/dataset_modelado_final.csv
 
 Variables generadas:
     lag_1             - Demanda 1 hora anterior (MW)
@@ -44,8 +44,8 @@ import pandas as pd
 # CONFIGURACION
 # ________________________________________________________________________________
 
-ARCHIVO_ENTRADA = "dataset_modelado_base.csv"
-ARCHIVO_SALIDA  = "dataset_modelado_final.csv"
+ARCHIVO_ENTRADA = "data/processed/dataset_modelado_base.csv"
+ARCHIVO_SALIDA  = "data/processed/dataset_modelado_final.csv"
 
 # ________________________________________________________________________________
 # CARGA DE DATOS
