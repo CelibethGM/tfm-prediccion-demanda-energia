@@ -19,15 +19,15 @@ Fuentes:
     - Calendario oficial de festivos nacionales de Espana
 
 Entradas:
-    - clima_peninsula_promedio_2015_2025.csv
+    - data/external/clima_peninsula_promedio_2015_2025.csv
       Columnas requeridas: datetime, temperature_2m,
       relative_humidity_2m, wind_speed_10m, precipitation
 
-    - calendario_espana_2015_2025.csv
+    - data/external/calendario_espana_2015_2025.csv
       Columnas requeridas: datetime y variables calendarias
 
 Salidas:
-    - exogenas_peninsula_2015_2025.csv
+    - data/processed/exogenas_peninsula_2015_2025.csv
 
 Columnas de salida:
     datetime            - Marca temporal UTC
@@ -49,9 +49,9 @@ import pandas as pd
 # CONFIGURACION
 # ________________________________________________________________________________
 
-ARCHIVO_CLIMA      = "clima_peninsula_promedio_2015_2025.csv"
-ARCHIVO_CALENDARIO = "calendario_espana_2015_2025.csv"
-ARCHIVO_SALIDA     = "exogenas_peninsula_2015_2025.csv"
+ARCHIVO_CLIMA      = "data/external/clima_peninsula_promedio_2015_2025.csv"
+ARCHIVO_CALENDARIO = "data/external/calendario_espana_2015_2025.csv"
+ARCHIVO_SALIDA     = "data/processed/exogenas_peninsula_2015_2025.csv"
 
 # ________________________________________________________________________________
 # CARGA DE DATOS

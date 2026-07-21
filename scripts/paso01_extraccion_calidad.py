@@ -20,16 +20,16 @@ Fuentes:
     - ENTSO-E                  - validacion cruzada secundaria
 
 Entradas:
-    - demanda_real_2015_2025.csv
+    - data/raw/demanda_real_2015_2025.csv
       Columnas requeridas: datetime, demanda_real_mw
 
-    - datos_entso_e/*ActualTotalLoad*.csv (opcionales)
+    - data/raw/entsoe/*ActualTotalLoad*.csv (opcionales)
       Columnas requeridas: DateTime(UTC), AreaMapCode,
                            ResolutionCode, TotalLoad[MW]
 
 Salidas:
-    - demanda_ES_2015_2025_clean.csv
-    - informe_calidad.txt
+    - data/processed/demanda_ES_2015_2025_clean.csv
+    - results/reports/informe_calidad.txt
 
 Columnas de salida:
     datetime           - Marca temporal UTC
@@ -67,10 +67,10 @@ warnings.filterwarnings("ignore")
 # CONFIGURACION
 # ________________________________________________________________________________
 
-ARCHIVO_REE    = "./data_Horaria_2015_2025/demanda_real_2015_2025.csv"
-CARPETA_ENTSO  = "./datos_entso_e/"
-SALIDA_CLEAN   = "./data_Horaria_2015_2025/demanda_ES_2015_2025_clean.csv"
-SALIDA_INFORME = "./data_Horaria_2015_2025/informe_calidad.txt"
+ARCHIVO_REE    = "data/raw/demanda_real_2015_2025.csv"
+CARPETA_ENTSO  = "data/raw/entsoe/"
+SALIDA_CLEAN   = "data/processed/demanda_ES_2015_2025_clean.csv"
+SALIDA_INFORME = "results/reports/informe_calidad.txt"
 
 Z_SCORE_UMBRAL = 3.5
 

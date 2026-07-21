@@ -20,14 +20,14 @@ Fuentes:
     - Open-Meteo + calendario  - variables exogenas del paso 04
 
 Entradas:
-    - demanda_ES_2015_2025_clean.csv
+    - data/processed/demanda_ES_2015_2025_clean.csv
       Columnas requeridas: datetime, demanda_corregida
 
-    - exogenas_peninsula_2015_2025.csv
+    - data/processed/exogenas_peninsula_2015_2025.csv
       Columnas requeridas: datetime y variables exogenas
 
 Salidas:
-    - dataset_modelado_base.csv
+    - data/processed/dataset_modelado_base.csv
 
 Columnas de salida:
     datetime            - Marca temporal UTC
@@ -46,9 +46,9 @@ import pandas as pd
 # CONFIGURACION
 # ________________________________________________________________________________
 
-ARCHIVO_DEMANDA  = "demanda_ES_2015_2025_clean.csv"
-ARCHIVO_EXOGENAS = "exogenas_peninsula_2015_2025.csv"
-ARCHIVO_SALIDA   = "dataset_modelado_base.csv"
+ARCHIVO_DEMANDA  = "data/processed/demanda_ES_2015_2025_clean.csv"
+ARCHIVO_EXOGENAS = "data/processed/exogenas_peninsula_2015_2025.csv"
+ARCHIVO_SALIDA   = "data/processed/dataset_modelado_base.csv"
 
 # ________________________________________________________________________________
 # CARGA DE DATOS
